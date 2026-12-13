@@ -1850,6 +1850,11 @@ static int uvc_activate_iso_alt(struct uvc_dev *d, struct uvc_source *s, struct 
 	if (d->n_iso_alts <= 0)
 		return LIBUSB_ERROR_NOT_SUPPORTED;
 
+	/* VHD O11 (2e7e:074b): the camera UVC thread needs ~500 ms after a stream
+	 * stop before a new iso alt is activated; Windows' UVC driver leaves a similar gap. */
+	sleep_check(s, 500);
+
+
 	const uint32_t effective_payload = (d->quirks & QUIRK_ISO_IGNORE_PAYLOAD) ? 0 : d->payload_size;
 	bool fallback_largest = false;
 	int idx = uvc_iso_pick_alt(d->iso_alts, d->n_iso_alts, effective_payload, &fallback_largest);
