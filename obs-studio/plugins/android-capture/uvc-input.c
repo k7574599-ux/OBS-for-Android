@@ -4275,12 +4275,6 @@ out:
 	return progress;
 }
 
-static void LIBUSB_CALL uvc_libusb_log_cb(libusb_context *ctx, enum libusb_log_level level, const char *str)
-{
-	(void)ctx;
-	blog(LOG_INFO, "libusb[%d]: %s", (int)level, str);
-}
-
 static bool uvc_run_once(struct uvc_source *s, char perm_requested_path[OBS_ANDROID_USB_NAME_LEN])
 {
 	struct uvc_dev d = {.bridge_fd = -1};
@@ -4465,10 +4459,7 @@ static bool uvc_run_once(struct uvc_source *s, char perm_requested_path[OBS_ANDR
 	 * 不让应用建，libusb_init 直接 -1（真机实测，旧 libuvc 实现就死在这） */
 	const struct libusb_init_option opts[] = {{LIBUSB_OPTION_NO_DEVICE_DISCOVERY, {0}}};
 	int r = libusb_init_context(&d.ctx, opts, 1);
-	if (r == 0) {
-		libusb_set_option(d.ctx, LIBUSB_OPTION_LOG_LEVEL, LIBUSB_LOG_LEVEL_DEBUG);
-		libusb_set_log_cb(d.ctx, uvc_libusb_log_cb, LIBUSB_LOG_CB_CONTEXT);
-	}
+	if (r != 0) {
 	if (r != 0) {
 		char rb[16];
 		snprintf(rb, sizeof(rb), "%d", r);
