@@ -16,7 +16,7 @@
 #define UVC_PUMP_ERR_CANCEL_TIMEOUT (-1001)
 #endif
 
-#define UVC_ISO_IN_FLIGHT 8U
+#define UVC_ISO_IN_FLIGHT 12U
 #define UVC_ISO_MIN_IN_FLIGHT 4U
 
 struct uvc_iso_pump;
