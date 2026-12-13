@@ -440,7 +440,18 @@ int uvc_libuvc_start(struct uvc_libuvc_session *sess, const struct uvc_libuvc_mo
 			}
 		}
 	}
-
+	/* VHD O11 (2e7e:074b): large SuperSpeed isoc payload (5120B)
+	 * makes the camera's UVC buffer thread fail with EPERM.
+	 * Cap payload so libuvc picks a smaller alt setting. */
+	{
+		libusb_device *ld = uvc_get_libusb_handle(sess->devh)
+			? libusb_get_device(uvc_get_libusb_handle(sess->devh)) : NULL;
+		struct libusb_device_descriptor dd;
+		if (ld && libusb_get_device_descriptor(ld, &dd) == 0 &&
+		    dd.idVendor == 0x2e7e && dd.idProduct == 0x074b &&
+		    ctrl.dwMaxPayloadTransferSize > 2048)
+			ctrl.dwMaxPayloadTransferSize = 2048;
+	}
 	ur = uvc_stream_open_ctrl(sess->devh, &sess->strmh, &ctrl);
 	if (ur != UVC_SUCCESS || !sess->strmh) {
 		set_err(err_buf, err_cap, "uvc_stream_open_ctrl", ur);
