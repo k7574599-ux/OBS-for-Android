@@ -288,7 +288,7 @@ jobs:
           echo "密钥库可用"
           echo "available=true" >> "$GITHUB_OUTPUT"
 
-            - name: Build APK
+      - name: Build APK
         env:
           SIGN_KEYSTORE: ${{ steps.keystore.outputs.available == 'true' && format('{0}/release.jks', runner.temp) || format('{0}/scripts/signing/debug.keystore', github.workspace) }}
           SIGN_KEY_ALIAS: ${{ steps.keystore.outputs.available == 'true' && secrets.ANDROID_KEY_ALIAS || 'androiddebugkey' }}
