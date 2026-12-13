@@ -111,28 +111,31 @@ static inline void uvc_iso_sort_alts(struct uvc_iso_alt *alts, int count)
 static inline int uvc_iso_pick_alt(const struct uvc_iso_alt *alts, int count, uint32_t payload_size,
 				   bool *fallback_largest)
 {
+	/* Known payloads may use large alts (up to ~1Gbps); unknown payloads
+	 * stay conservative because oversized alts break some cameras. */
+	const uint32_t alt_cap = 16384U;
+	const uint32_t unknown_cap = 2048U;
+	int usable = 0, conservative = 0;
+
 	if (fallback_largest)
 		*fallback_largest = false;
 	if (!alts || count <= 0)
 		return -1;
+	while (usable < count && alts[usable].max_packet_size <= alt_cap)
+		usable++;
+	while (conservative < count && alts[conservative].max_packet_size <= unknown_cap)
+		conservative++;
+	if (usable == 0)
+		return 0;
 	if (payload_size > 0) {
-		for (int i = 0; i < count; i++) {
+		for (int i = 0; i < usable; i++) {
 			if (alts[i].max_packet_size >= payload_size)
 				return i;
 		}
-		return -1;
+		return usable - 1;
 	}
-	if (fallback_largest)
-		*fallback_largest = false;
-	/* Prefer the largest alt <= 2048 bytes/interval; oversized isoc alts
-	 * make some cameras (e.g. VHD O11) fail to start their UVC thread. */
-	for (int i = count - 1; i >= 0; i--) {
-		if (alts[i].max_packet_size <= 2048)
-			return i;
-	}
-	return 0;
+	return conservative > 0 ? conservative - 1 : 0;
 }
-
 /* Chooses the number of ISO packets per URB to keep transfer sizes within ~128 KiB
  * and UVC_ISO_MAX_PACKETS (well below Linux usbfs MAX_ISO_PACKETS_PER_URB = 128).
  * usb_speed follows enum libusb_speed values (1=LOW, 2=FULL, 3=HIGH, 4=SUPER, 5=SUPER_PLUS). */
