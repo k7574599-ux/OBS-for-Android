@@ -113,7 +113,7 @@ static inline int uvc_iso_pick_alt(const struct uvc_iso_alt *alts, int count, ui
 {
 	/* Known payloads may use large alts (up to ~1Gbps); unknown payloads
 	 * stay conservative because oversized alts break some cameras. */
-	const uint32_t alt_cap = 8192U;
+	const uint32_t alt_cap = 16384U;
 	const uint32_t unknown_cap = 2048U;
 	int usable = 0, conservative = 0;
 
