@@ -4603,8 +4603,18 @@ static bool uvc_run_once(struct uvc_source *s, char perm_requested_path[OBS_ANDR
 	if (uvc_stopping(s))
 		goto out;
 	if (d.is_iso) {
-		const int si = libusb_set_interface_alt_setting(d.h, d.vs_iface, 0);
+		int si = libusb_set_interface_alt_setting(d.h, d.vs_iface, 0);
 		blog(LOG_INFO, "uvc: ISO 协商前置切换 alt0 r=%d", si);
+		if (si != 0) {
+			/* VHD O11: stale endpoint/URB state can make SET_INTERFACE fail;
+			 * reset the device and retry once before giving up. */
+			const int rr = libusb_reset_device(d.h);
+			blog(LOG_WARNING, "uvc: SET_INTERFACE alt0 r=%d，reset r=%d，重试", si, rr);
+			libusb_release_interface(d.h, d.vs_iface);
+			libusb_claim_interface(d.h, d.vs_iface);
+			si = libusb_set_interface_alt_setting(d.h, d.vs_iface, 0);
+			blog(LOG_INFO, "uvc: 重试 SET_INTERFACE alt0 r=%d", si);
+		}
 	} else {
 		uint8_t cur_alt = 0xFF;
 		const int gr = libusb_control_transfer(d.h, 0x81, LIBUSB_REQUEST_GET_INTERFACE, 0,
