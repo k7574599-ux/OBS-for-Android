@@ -148,9 +148,9 @@ static inline unsigned uvc_iso_packets_per_transfer(uint32_t packet_size, int us
 	if (packet_size > 65536U)
 		return 2U; /* Keep SuperSpeed URBs <= ~192 KiB */
 
-	unsigned pkts = (128U * 1024U) / packet_size;
-	if (pkts < 4U)
-		pkts = 4U;
+	unsigned pkts = (32U * 1024U) / packet_size;
+	if (pkts < 2U)
+		pkts = 2U;
 	if (pkts > UVC_ISO_MAX_PACKETS)
 		pkts = UVC_ISO_MAX_PACKETS;
 
