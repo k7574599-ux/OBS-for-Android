@@ -118,7 +118,7 @@
 /* 同一实例连续这么多轮没送出任何帧 = 实例已死（IN 路径全 -1，只有拔插能救），
  * 退避拉到 30s 一档，别 1 秒一轮地锤（真机 1617：猝死后 GET probe -1 无限循环） */
 #define DEAD_ROUND_LIMIT 5U
-#define DEAD_ROUND_BACKOFF_MS 30000ULL
+#define DEAD_ROUND_BACKOFF_MS 1000ULL
 
 /* bulk 读超时：设备正常出流时读块间隔远小于它；超时只意味着断流/拔线 */
 #define BULK_TIMEOUT_MS 1000
