@@ -11,6 +11,7 @@
 #include <string.h>
 #include <sys/time.h>
 #include <time.h>
+#include <unistd.h>
 
 struct uvc_libuvc_session {
 	libusb_context *usb_ctx;
@@ -452,6 +453,11 @@ int uvc_libuvc_start(struct uvc_libuvc_session *sess, const struct uvc_libuvc_mo
 		    ctrl.dwMaxPayloadTransferSize > 2048)
 			ctrl.dwMaxPayloadTransferSize = 2048;
 	}
+	/* VHD O11 (2e7e:074b): the camera's UVC thread needs ~500 ms after a
+	 * stream stop before the next iso alt is activated. Windows' UVC driver
+	 * leaves a similar gap; without it the second start yields no data. */
+	usleep(600000);
+
 	ur = uvc_stream_open_ctrl(sess->devh, &sess->strmh, &ctrl);
 	if (ur != UVC_SUCCESS || !sess->strmh) {
 		set_err(err_buf, err_cap, "uvc_stream_open_ctrl", ur);
