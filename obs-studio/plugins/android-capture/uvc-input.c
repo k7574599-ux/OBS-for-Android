@@ -4460,7 +4460,6 @@ static bool uvc_run_once(struct uvc_source *s, char perm_requested_path[OBS_ANDR
 	const struct libusb_init_option opts[] = {{LIBUSB_OPTION_NO_DEVICE_DISCOVERY, {0}}};
 	int r = libusb_init_context(&d.ctx, opts, 1);
 	if (r != 0) {
-	if (r != 0) {
 		char rb[16];
 		snprintf(rb, sizeof(rb), "%d", r);
 		const char *args[] = {rb};
