@@ -123,8 +123,14 @@ static inline int uvc_iso_pick_alt(const struct uvc_iso_alt *alts, int count, ui
 		return -1;
 	}
 	if (fallback_largest)
-		*fallback_largest = true;
-	return count - 1;
+		*fallback_largest = false;
+	/* Prefer the largest alt <= 2048 bytes/interval; oversized isoc alts
+	 * make some cameras (e.g. VHD O11) fail to start their UVC thread. */
+	for (int i = count - 1; i >= 0; i--) {
+		if (alts[i].max_packet_size <= 2048)
+			return i;
+	}
+	return 0;
 }
 
 /* Chooses the number of ISO packets per URB to keep transfer sizes within ~128 KiB
