@@ -113,7 +113,7 @@ static inline int uvc_iso_pick_alt(const struct uvc_iso_alt *alts, int count, ui
 {
 	/* Known payloads may use large alts (up to ~1Gbps); unknown payloads
 	 * stay conservative because oversized alts break some cameras. */
-	const uint32_t alt_cap = 16384U;
+	const uint32_t alt_cap = 32768U;
 	const uint32_t unknown_cap = 2048U;
 	int usable = 0, conservative = 0;
 
@@ -149,8 +149,10 @@ static inline unsigned uvc_iso_packets_per_transfer(uint32_t packet_size, int us
 		return 2U; /* Keep SuperSpeed URBs <= ~192 KiB */
 
 	unsigned pkts = (32U * 1024U) / packet_size;
-	if (pkts < 2U)
+	if (pkts < 2U && packet_size <= 16384U)
 		pkts = 2U;
+	if (pkts < 1U)
+		pkts = 1U;
 	if (pkts > UVC_ISO_MAX_PACKETS)
 		pkts = UVC_ISO_MAX_PACKETS;
 
